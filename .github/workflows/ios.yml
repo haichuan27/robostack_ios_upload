@@ -1,0 +1,36 @@
+name: Build iOS (unsigned ipa)
+
+on: [push, workflow_dispatch]
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: '3.50.3' }
+      - name: 显示工具版本
+        run: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - name: 构建未签名 App
+        run: flutter build ios --release --no-codesign
+      - name: 打包成 ipa
+        run: |
+          set -e
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../robostack-mobile-unsigned.ipa Payload
+          cd ../..
+          ls -lh build/robostack-mobile-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robostack-mobile-ipa-unsigned
+          path: build/robostack-mobile-unsigned.ipa

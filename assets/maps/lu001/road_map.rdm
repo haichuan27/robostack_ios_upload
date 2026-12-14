@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<rdm generator="map editor" upload="true" version="1.0">
+	<node type="0" id="0" visible="true" x="-0.614537" y="0.35963">
+		<tag k="yaw" v="0" />
+	</node>
+	<node type="0" id="1" visible="true" x="-3.44979" y="0.615037">
+		<tag k="yaw" v="0" />
+	</node>
+	<node type="0" id="2" visible="true" x="-3.48626" y="0.149831">
+		<tag k="yaw" v="0" />
+	</node>
+	<node type="0" id="3" visible="true" x="-0.705702" y="-0.233281">
+		<tag k="yaw" v="0" />
+	</node>
+	<way id="0" visible="true" type="0">
+		<nd ref="0" />
+		<nd ref="1" />
+		<tag k="speed_limit" v="0.000" />
+		<tag k="turn_direction" v="0" />
+		<tag k="oriented" v="1" />
+		<tag k="discreteDist" v="0.5" />
+		<tag k="work_type" v="0" />
+	</way>
+	<way id="1" visible="true" type="0">
+		<nd ref="1" />
+		<nd ref="2" />
+		<tag k="speed_limit" v="0.000" />
+		<tag k="turn_direction" v="0" />
+		<tag k="oriented" v="1" />
+		<tag k="discreteDist" v="0.5" />
+		<tag k="work_type" v="0" />
+	</way>
+	<way id="2" visible="true" type="0">
+		<nd ref="2" />
+		<nd ref="3" />
+		<tag k="speed_limit" v="0.000" />
+		<tag k="turn_direction" v="0" />
+		<tag k="oriented" v="1" />
+		<tag k="discreteDist" v="0.5" />
+		<tag k="work_type" v="0" />
+	</way>
+</rdm>
