@@ -79,7 +79,7 @@ powershell -ExecutionPolicy Bypass -File D:\AE\push_ios_to_github.ps1 -RepoUrl h
 | 现象 | 原因 / 解决 |
 |---|---|
 | Actions 里没有 workflow | `.github/workflows/ios.yml` 没上传到仓库根目录 |
-| 构建失败在 `pod install` | 一般重跑一次即可（CocoaPods 源偶发超时） |
+| 构建失败提示 `sandbox is not in sync with the Podfile.lock` | `ios/` 里混进了 Podfile。本工程用 SPM，删掉 Podfile 即可 |
 | 构建失败在 `flutter pub get` | 检查 `pubspec.lock` 是否被误传（本工程已 gitignore，不应上传） |
 | App 装上但连不上机器人 | 99% 是本地网络权限没给，或 IP 填错 |
 | 提示"不受信任的开发者" | 设置 → 通用 → VPN与设备管理 → 信任证书 |

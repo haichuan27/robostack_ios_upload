@@ -24,11 +24,11 @@ flutter --version | head -1
 echo
 echo "== 2/4 拉依赖 =="
 flutter pub get
-if command -v pod >/dev/null 2>&1; then
-  (cd ios && pod install)
-else
-  echo "提示：没装 CocoaPods，继续尝试构建（若报缺 Pods，请先装：sudo gem install cocoapods）"
-fi
+# Flutter 3.50 默认用 Swift Package Manager 管理 iOS 依赖，不需要 CocoaPods。
+# 注意：ios/ 目录里如果存在 Podfile，反而会导致
+#   "The sandbox is not in sync with the Podfile.lock"
+# 构建失败，所以本工程故意不提供 Podfile。
+echo "iOS 依赖方式：Swift Package Manager（无需 pod install）"
 
 echo
 echo "== 3/4 编译（未签名）=="

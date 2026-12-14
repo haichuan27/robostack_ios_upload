@@ -74,8 +74,10 @@ jobs:
           pod --version >> "$LOG" 2>&1 || true
           echo "== ios 目录 ==" >> "$LOG"
           ls -la ios >> "$LOG" 2>&1 || true
-          echo "== Podfile ==" >> "$LOG"
-          cat ios/Podfile >> "$LOG" 2>&1 || true
+          echo "== Swift Package 列表 ==" >> "$LOG"
+          ls -la ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage >> "$LOG" 2>&1 || true
+          echo "== 是否存在 Podfile（应为不存在）==" >> "$LOG"
+          ls -la ios/Podfile >> "$LOG" 2>&1 || true
 
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"

@@ -51,7 +51,7 @@ Windows / Linux **无法**生成 iOS 包（Flutter 官方限制，`flutter build
 >
 > ```bash
 > cd robostack_ios
-> bash build_ipa_on_mac.sh      # 自动 pub get → pod install → 编译 → 打包 ipa
+> bash build_ipa_on_mac.sh      # 自动 pub get → 编译 → 打包 ipa
 > ```
 >
 > 脚本会做环境检查（缺 Xcode / Flutter 会明确提示），产物：`build/robostack-mobile-unsigned.ipa`
@@ -65,7 +65,6 @@ xcodebuild -version
 
 # 2. 依赖
 flutter pub get
-cd ios && pod install && cd ..
 
 # 3. 编译（未签名）
 flutter build ios --release --no-codesign
@@ -114,7 +113,7 @@ open ios/Runner.xcworkspace
 | `NSLocalNetworkUsageDescription` | `ios/Runner/Info.plist` | iOS 14+ 访问局域网设备的授权说明，**不配连不上机器人** |
 | `NSAppTransportSecurity` | 同上 | 允许 http:// / ws:// 明文（内网机器人没有证书） |
 | `UIFileSharingEnabled` | 同上 | 导出的地图能在「文件」App 里看到 |
-| `platform :ios, '15.0'` | `ios/Podfile` | 与 Xcode 工程部署目标一致 |
+| Swift Package Manager | `ios/Runner.xcodeproj` | Flutter 3.50 默认用 SPM 管理 iOS 依赖，**不要**再加 Podfile |
 | 应用图标 15 个尺寸 | `ios/Runner/Assets.xcassets/` | 无透明通道（App Store 要求） |
 
 Bundle ID：`com.robostack.robostackMobile`
@@ -140,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File D:\AE\sync_to_ios.ps1
 lib/                      Dart 源码（与 Android 工程相同）
 ios/                      iOS 工程（Info.plist 已配好）
   Runner/Info.plist       局域网权限 / ATS 例外 / 文件共享
-  Podfile                 CocoaPods 依赖
+  Flutter/                SPM 依赖与构建配置（ephemeral 自动生成，勿提交）
   Runner/Assets.xcassets  应用图标与启动图
 test/map_model_test.dart  路网解析单元测试
 .github/workflows/ios.yml macOS 上自动出未签名 ipa
