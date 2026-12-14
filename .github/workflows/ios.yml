@@ -8,7 +8,10 @@ permissions:
 
 jobs:
   ios:
-    runs-on: macos-latest
+    # macos-latest 现在指 macOS 26 的 arm64 机器，免费池排队严重
+    # （连续两次 15 分钟拿不到机器被取消）。改用 Intel 机器，排队快得多。
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
