@@ -1,0 +1,84 @@
+Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
+Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
+  Fetching from https://github.com/zhangao0086/DKImagePickerController...     
+  Fetching from https://github.com/zhangao0086/DKCamera...      
+  Fetching from https://github.com/zhangao0086/DKPhotoGallery...     
+  Fetching from https://github.com/kirualex/SwiftyGif.git...     
+  Fetching from https://github.com/TimOliver/TOCropViewController...     
+  Fetching from https://github.com/SDWebImage/SDWebImage...     
+Building com.robostack.robostackMobile for device (ios-release)...
+All plugins found for ios are Swift Packages, but your project still has CocoaPods integration. Your project uses a non-standard Podfile and will need to be migrated to Swift Package Manager manually. Some steps you may need to complete include:
+  * In the ios/ directory run "pod deintegrate"
+  * Transition any Pod dependencies to Swift Package equivalents. See https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app
+  * Transition any custom logic
+
+Removing CocoaPods integration will improve the project's build time.
+Running pod install...                                              3.7s
+Running Xcode build...                                          
+Xcode build done.                                           240.4s
+Failed to build iOS app
+Error (Xcode): The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.
+
+Encountered error while building for device.
+== pod --version ==
+1.17.0
+== ios 目录 ==
+total 24
+drwxr-xr-x  12 runner  staff   384 Dec 14 15:49 .
+drwxr-xr-x  20 runner  staff   640 Dec 14 15:46 ..
+-rw-r--r--   1 runner  staff   569 Dec 14 15:42 .gitignore
+drwxr-xr-x   3 runner  staff    96 Dec 14 15:49 .symlinks
+drwxr-xr-x   9 runner  staff   288 Dec 14 15:49 Flutter
+-rw-r--r--   1 runner  staff  1528 Dec 14 15:42 Podfile
+-rw-r--r--   1 runner  staff   267 Dec 14 15:49 Podfile.lock
+drwxr-xr-x   7 runner  staff   224 Dec 14 15:49 Pods
+drwxr-xr-x  10 runner  staff   320 Dec 14 15:46 Runner
+drwxr-xr-x   5 runner  staff   160 Dec 14 15:49 Runner.xcodeproj
+drwxr-xr-x   4 runner  staff   128 Dec 14 15:42 Runner.xcworkspace
+drwxr-xr-x   3 runner  staff    96 Dec 14 15:42 RunnerTests
+== Podfile ==
+# Robostack 手机版 —— iOS 依赖配置
+# 与 Flutter 3.50.3 官方模板保持一致，仅把 iOS 最低版本固定为 15.0
+# （与 ios/Runner.xcodeproj 里的 IPHONEOS_DEPLOYMENT_TARGET 一致）
+platform :ios, '15.0'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
+end
