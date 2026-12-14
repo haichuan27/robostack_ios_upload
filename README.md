@@ -47,6 +47,17 @@ Windows / Linux **无法**生成 iOS 包（Flutter 官方限制，`flutter build
 
 ## Mac 上编译
 
+> 已备好一键脚本，有 Mac 的话只要两步：
+>
+> ```bash
+> cd robostack_ios
+> bash build_ipa_on_mac.sh      # 自动 pub get → pod install → 编译 → 打包 ipa
+> ```
+>
+> 脚本会做环境检查（缺 Xcode / Flutter 会明确提示），产物：`build/robostack-mobile-unsigned.ipa`
+
+手动步骤（脚本背后的命令）：
+
 ```bash
 # 1. 环境：Xcode（App Store 装）+ 命令行工具
 sudo xcode-select --switch /Applications/Xcode.app
@@ -83,6 +94,10 @@ open ios/Runner.xcworkspace
 | **A. PWA 免编译** | iPhone Safari 打开 `http://机器人IP:8632/` → 分享 → 添加到主屏幕 | 永久 | 改坐标/看状态/启停程序，**不需要 Mac 和 Apple ID**，今天就能用（无原生实时建图） |
 | **B. Sideloadly 自签** | Windows 电脑 + 免费 Apple ID + 本目录出的 ipa | **7 天**，到期重签 | 自己一两台手机临时用 |
 | **C. TestFlight** | 付费 Apple 开发者账号（￥688/年） | 90 天，可长期 | 现场多台 iPhone 正式用 |
+
+> 没有 Mac 时最快出 ipa 的办法：在**本机 Windows** 执行
+> `powershell -ExecutionPolicy Bypass -File D:\AE\push_ios_to_github.ps1 -RepoUrl https://github.com/你的账号/robostack-ios.git`
+> 推到 GitHub 后 Actions 的 `macos-latest` 机器会自动编出 ipa（免费额度内），在运行记录里下载即可。
 
 **方式 B**：Windows 装 [Sideloadly](https://sideloadly.io/) → 数据线连 iPhone → 拖入 ipa → 填 Apple ID →
 开始；然后在 iPhone「设置 → 通用 → VPN与设备管理」信任开发者证书。

@@ -4,6 +4,10 @@
 .flutter-plugins-dependencies
 .packages
 build/
+# 不提交依赖锁定文件：本机用的是国内镜像（pub.flutter-io.cn），
+# 提交上去会让 GitHub 的 macOS 机器去拉国内镜像。
+# 让 CI 自己用官方 pub.dev 解析，速度最快。
+pubspec.lock
 
 # iOS / Xcode
 ios/Pods/
