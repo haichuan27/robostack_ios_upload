@@ -2,27 +2,41 @@ name: Build iOS (unsigned ipa)
 
 on: [push, workflow_dispatch]
 
+# 失败时要把构建日志推到 ci-logs 分支，便于远程排查（不影响主分支）
+permissions:
+  contents: write
+
 jobs:
   ios:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: '3.50.3' }
+
       - name: 显示工具版本
         run: |
           flutter --version
           xcodebuild -version
           pod --version
+
       - run: flutter pub get
+
       - name: 依赖来源自检
         run: |
           echo "PUB_HOSTED_URL=${PUB_HOSTED_URL:-unset}"
           ls -l pubspec.lock
+
       - run: flutter analyze --no-fatal-infos
+
       - run: flutter test
+
       - name: 构建未签名 App
-        run: flutter build ios --release --no-codesign
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign 2>&1 | tee "$RUNNER_TEMP/ios_build.log"
+
       - name: 打包成 ipa
         run: |
           set -e
@@ -34,7 +48,46 @@ jobs:
           zip -qry ../robostack-mobile-unsigned.ipa Payload
           cd ../..
           ls -lh build/robostack-mobile-unsigned.ipa
+
       - uses: actions/upload-artifact@v4
         with:
           name: robostack-mobile-ipa-unsigned
           path: build/robostack-mobile-unsigned.ipa
+
+      # ---------------------------------------------------------------- 失败诊断
+      - name: 失败时把构建日志推到 ci-logs 分支
+        if: failure()
+        run: |
+          set -e
+          LOG="$RUNNER_TEMP/ios_build.log"
+          if [ ! -f "$LOG" ]; then
+            echo "(构建日志文件不存在，可能失败发生在构建之前)" > "$LOG"
+            echo "== flutter --version ==" >> "$LOG"
+            flutter --version >> "$LOG" 2>&1 || true
+            echo "== xcodebuild -version ==" >> "$LOG"
+            xcodebuild -version >> "$LOG" 2>&1 || true
+          fi
+          echo "== pod --version ==" >> "$LOG"
+          pod --version >> "$LOG" 2>&1 || true
+          echo "== ios 目录 ==" >> "$LOG"
+          ls -la ios >> "$LOG" 2>&1 || true
+          echo "== Podfile ==" >> "$LOG"
+          cat ios/Podfile >> "$LOG" 2>&1 || true
+
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout --orphan ci-logs
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p ci-debug
+          cp "$LOG" ci-debug/ios_build.log
+          tail -n 200 ci-debug/ios_build.log > ci-debug/ios_build_tail.log || true
+          git add -f ci-debug
+          git commit -m "CI failure log $(date -u +%FT%TZ)"
+          git push -f origin ci-logs
+
+      - name: 失败时也上传日志 artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: ${{ runner.temp }}/ios_build.log
